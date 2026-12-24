@@ -1,6 +1,6 @@
 {
   "name": "agents-assemble",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "author": { "name": "Alaa" },
   "description": "Run your other Claude Code sessions by voice: one session that routes, asks and reports. Works with or without Herdr."
