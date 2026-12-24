@@ -1,31 +1,52 @@
 # Agent Commander
 
-One Claude Code session that runs your others, by voice. Ask what is open, what a session has been doing, or give it work.
+**Talk to all your coding agents at once.** One Claude Code session on a voice call that tells you what the others are doing and passes your instructions on.
 
-## Requirements
+![Illustrated demo: asking by voice what is open, what a session did, and giving another one work](assets/demo.gif)
 
-- Claude Code with voice calls (`/voice call`)
-- Python 3
-- Without Herdr: Claude Code 2.1.234+ on Windows, 2.1.224+ on macOS and Linux
-- Optional: [Herdr core](https://github.com/herdrdev/herdr-core) (`hc`)
+## Why this exists
+
+Running several agents is easy. Keeping track of them is not: you switch between terminals, reread scrollback to remember who was doing what, and notice late that one finished ten minutes ago.
+
+Agent Commander makes that a conversation. Ask "what's open?", "what did the website one do?" or "tell the paper one to shorten the abstract", and hear a short answer.
+
+- **Voice first.** Built around Claude Code's voice calls, with answers short enough to listen to.
+- **Your names for things.** Say "call this one the side quest" and it remembers, including words the transcript mishears.
+- **Nothing extra to run.** It is a plugin: one skill and one small Python script.
+- **It only routes.** The commander does no project work, and asks before relaying anything destructive.
 
 ## Install
 
     claude plugin marketplace add Powerscore/agent-commander
     claude plugin install agent-commander@agent-commander
 
-## Use
-
-Open a session in an empty folder, then:
+Then open a session in an empty folder and run:
 
     /agent-commander:commander
     /voice call
 
-## Nicknames
+Claude Code asks for permission the first time the commander runs a command.
 
-Call your sessions what you like. Say "call the one in my thesis folder *the paper*", then "what is the paper doing?". The commander offers to set names up the first time, learns from your corrections (including words the voice transcript mishears), and keeps them in `~/.agent-commander/names.json`.
+## Requirements
+
+- Claude Code with voice calls (`/voice call`)
+- Python 3
+- Claude Code 2.1.234+ on Windows, or 2.1.224+ on macOS and Linux, to send work without Herdr
+- Optional: [Herdr core](https://github.com/herdrdev/herdr-core) (`hc`)
+
+## Things to say
+
+| Say | What happens |
+|---|---|
+| "What's open?" | Lists your sessions and whether each is busy |
+| "What did the website one do?" | Reads that session and sums it up |
+| "Tell the paper one to shorten the abstract" | Passes your words on and waits for it to finish |
+| "Call the game one the side quest" | Saves the nickname in `~/.agent-commander/names.json` |
+| "Forget that name" | Removes it |
 
 ## With and without Herdr
+
+Herdr is optional. If `hc` is installed, the commander uses it and can do more.
 
 | | With Herdr | Without |
 |---|---|---|
@@ -36,11 +57,11 @@ Call your sessions what you like. Say "call the one in my thesis folder *the pap
 
 ## Privacy
 
-The commander reads your local Claude Code session files. Your nicknames are kept in `~/.agent-commander/`, outside this repository.
+The commander reads your local Claude Code session files, and what it reads becomes part of its own conversation with Claude. Your nicknames stay in `~/.agent-commander/`.
 
 ## Status
 
-First version. Reading relies on Claude Code's internal session files, which may change between releases.
+Early version, developed on Windows. macOS and Linux are untested. Reading sessions relies on Claude Code's internal files, which may change between releases.
 
 ## License
 
