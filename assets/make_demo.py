@@ -107,18 +107,21 @@ def frame(s, tick):
          ("✔ Call · listening · ctrl+x h to hang up", GREEN), True, tick)
     pane(d, 755, 1270, s[s["shown"]], "", ("» " + s["shown"] + " · claude", DIM), False, tick)
 
-    # What is said on the call.
-    d.rectangle((0, 600, W, H), fill="#101114")
+    # What is said on the call goes on top, where the eye starts.
+    screen = im.crop((0, 0, W, H - 120))
+    im.paste(screen, (0, 120))
+    d.rectangle((0, 0, W, 119), fill="#0b0c0f")
     who, said = s["caption"]
     color = PURPLE if who == "COMMANDER" else GREEN
-    d.rounded_rectangle((24, 638, 176, 680), radius=21, outline=color, width=2)
-    d.text((100, 659), who, font=WHO, fill=color, anchor="mm")
+    d.rectangle((0, 116, W, 119), fill=color)
+    d.rounded_rectangle((24, 39, 176, 81), radius=21, fill=color)
+    d.text((100, 60), who, font=WHO, fill="#0b0c0f", anchor="mm")
     for i, h in enumerate((10, 22, 34, 18, 28, 12)):
         h = h if (i + tick) % 3 else h // 2
-        d.rounded_rectangle((196 + i * 10, 659 - h / 2, 201 + i * 10, 659 + h / 2), radius=2, fill=color)
+        d.rounded_rectangle((196 + i * 10, 60 - h / 2, 201 + i * 10, 60 + h / 2), radius=2, fill=color)
     lines = wrap(said, 68)
     for i, line in enumerate(lines):
-        d.text((276, 659 + (i - (len(lines) - 1) / 2) * 36), line, font=CAPTION, fill=WHITE, anchor="lm")
+        d.text((276, 60 + (i - (len(lines) - 1) / 2) * 36), line, font=CAPTION, fill=WHITE, anchor="lm")
     return im
 
 
