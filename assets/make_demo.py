@@ -1,5 +1,6 @@
-"""Draw demo.gif: an illustration of the commander next to other sessions in Herdr.
+"""Draw demo.gif: an illustration of a voice call with the commander in Herdr.
 
+Only the commander's terminal is on screen; the other sessions are in the sidebar.
 All sessions and text are made up. Needs Pillow and Windows fonts.
 """
 from pathlib import Path
@@ -7,28 +8,29 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1280, 720
-BG, BAR, LINE, FOCUS = "#1e1f24", "#18191d", "#4a4d57", "#6ea8fe"
-TEXT, DIM, WHITE = "#c9ccd3", "#737782", "#f2f3f5"
-ORANGE, GREEN, YELLOW, TEAL, PURPLE, RED = (
-    "#d97757", "#7ccf8a", "#e5c07b", "#56b6c2", "#a78bfa", "#e06c75")
-SPIN = "⠋⠙⠹⠸⠼⠴⠦⠧"
+BG, SIDE, LINE, SELECT = "#1b1c20", "#111215", "#53565e", "#2a2c33"
+TEXT, DIM, WHITE = "#b9bcc4", "#737782", "#f2f3f5"
+ORANGE, GREEN, YELLOW, PURPLE = "#d97757", "#7ccf8a", "#e5c07b", "#a78bfa"
 
 
 def font(name, size):
     return ImageFont.truetype(f"C:/Windows/Fonts/{name}", size)
 
 
-MONO, SMALL = font("CascadiaMono.ttf", 16), font("CascadiaMono.ttf", 14)
-SYMBOL = font("seguisym.ttf", 16)
+MONO, SYMBOL = font("CascadiaMono.ttf", 16), font("seguisym.ttf", 15)
+UI, UI_SMALL = font("segoeui.ttf", 16), font("segoeui.ttf", 14)
 CAPTION, WHO = font("segoeui.ttf", 28), font("segoeuib.ttf", 15)
 CHAR = MONO.getlength("m")
 
 
 def write(d, x, y, text, color=TEXT, f=MONO):
+    if f is not MONO:
+        d.text((x, y), text, font=f, fill=color)
+        return
     for c in text:
-        symbol = c in "✔✓✻⎿●○" and f is MONO
-        d.text((x, y + (-2 if symbol else 0)), c, font=SYMBOL if symbol else f, fill=color)
-        x += f.getlength("m") if f is MONO else f.getlength(c)
+        symbol = c in "✔✓✻"
+        d.text((x, y + (-1 if symbol else 0)), c, font=SYMBOL if symbol else f, fill=color)
+        x += CHAR
 
 
 def wrap(text, width):
@@ -40,76 +42,96 @@ def wrap(text, width):
     return lines
 
 
-def pane(d, x0, x1, log, prompt, footer, focused, tick):
-    """A Claude Code session. log is a list of (kind, text); the newest lines stay in view."""
-    y0, y1 = 48, 590
-    d.rectangle((x0, y0, x1, y1), outline=FOCUS if focused else LINE, width=2 if focused else 1)
-    cols = int((x1 - x0 - 28) / CHAR)
+def claude_icon(d, x, y):
+    d.rectangle((x + 2, y, x + 14, y + 9), fill=ORANGE)
+    d.rectangle((x, y + 3, x + 16, y + 6), fill=ORANGE)
+    for leg in (3, 6, 10, 13):
+        d.line((x + leg, y + 9, x + leg, y + 12), fill=ORANGE)
+    for eye in (5, 11):
+        d.line((x + eye, y + 2, x + eye, y + 4), fill=SIDE)
+
+
+def sidebar(d, s, tick):
+    d.rectangle((0, 120, 250, H), fill=SIDE)
+    d.rounded_rectangle((8, 128, 242, 160), radius=8, fill="#1d1e23")
+    write(d, 20, 133, "Search or run", DIM, UI)
+    write(d, 146, 135, "Ctrl+Shift+P", DIM, UI_SMALL)
+    write(d, 16, 174, "Spaces", DIM, UI_SMALL)
+    spaces = [("commander", "#b39ddb"), ("paper", "#e5c07b"), ("website", "#8ab4f8"),
+              ("game", "#a5c98a")]
+    for i, (name, color) in enumerate(spaces):
+        y = 200 + i * 36
+        if name == "commander":
+            d.rounded_rectangle((6, y - 4, 244, y + 28), radius=7, fill=SELECT)
+        d.rounded_rectangle((18, y + 7, 28, y + 17), radius=3, fill=color)
+        write(d, 44, y + 1, name, WHITE if name == "commander" else TEXT, UI)
+
+    d.line((0, 420, 250, 420), fill="#26272d")
+    working = ["commander", "game"] + (["paper"] if s["paper_working"] else [])
+    write(d, 16, 434, "Agents  4", DIM, UI_SMALL)
+    write(d, 16, 466, f"Working  {len(working)}", YELLOW, UI_SMALL)
+    y = 494
+    for name in working:
+        if name == "paper":
+            d.rounded_rectangle((6, y - 6, 244, y + 26), radius=7, fill="#2d2a22")
+        claude_icon(d, 16, y + 4)
+        write(d, 44, y - 1, name, WHITE, UI)
+        start = tick * 60 % 360
+        d.arc((220, y + 3, 234, y + 17), start, start + 270, fill=YELLOW, width=2)
+        y += 36
+    write(d, 16, y + 4, f"Idle  {4 - len(working)}", DIM, UI_SMALL)
+    write(d, 228, y + 2, "›", DIM, UI)
+
+
+def terminal(d, s):
+    """The commander's Claude Code session, the only one on screen."""
+    d.rectangle((250, 120, W, 164), fill=SIDE)
+    d.rounded_rectangle((262, 128, 420, 172), radius=10, fill=BG)
+    claude_icon(d, 276, 140)
+    write(d, 302, 135, "Claude Code", WHITE, UI)
+    write(d, 396, 134, "×", DIM, UI)
+    write(d, 436, 132, "+", DIM, UI)
+    write(d, 1060, 135, "illustration, made-up data", DIM, UI_SMALL)
+    d.rectangle((250, 164, W, H), fill=BG)
+    claude_icon(d, 268, 178)
+    write(d, 294, 173, "Claude Code", WHITE, UI)
+    write(d, 398, 173, "~/commander", DIM, UI)
+
+    cols = int((W - 290) / CHAR)
     rows = []
-    for kind, text in log:
-        mark, color = {"you": ("❯ ", WHITE), "tool": ("● ", TEXT), "out": ("  ⎿ ", DIM),
-                       "voice": ("● ", WHITE), "say": ("● ", TEXT), "work": (SPIN[tick % 8] + " ", ORANGE),
-                       "done": ("✻ ", DIM)}[kind]
-        if kind == "voice":
-            text = "Claude (voice): " + text
-        for i, line in enumerate(wrap(text, cols - len(mark))):
-            rows.append((kind, (mark if i == 0 else " " * len(mark)) + line, color, i == 0))
+    for kind, text in s["log"]:
+        text = {"you": "User (voice): ", "voice": "Claude (voice): ", "tool": "  "}[kind] + text
+        for i, line in enumerate(wrap(text, cols)):
+            indent = "  " if kind == "tool" and i == 0 else ""
+            rows.append((indent + line, {"you": WHITE, "voice": TEXT, "tool": DIM}[kind], kind))
         rows.append(None)
-    y = y0 + 14
-    for row in rows[-20:]:
+    y = 212
+    for row in rows[-17:]:
         if row:
-            kind, line, color, first = row
+            line, color, kind = row
             if kind == "you":
-                d.rectangle((x0 + 4, y - 2, x1 - 4, y + 21), fill="#2c2e36")
-            write(d, x0 + 14, y, line, color)
-            if first and kind in ("tool", "voice", "say"):
-                write(d, x0 + 14, y, "●", {"tool": GREEN, "voice": PURPLE, "say": WHITE}[kind])
+                d.rectangle((262, y - 2, W - 12, y + 21), fill=SELECT)
+            write(d, 270, y, line, color)
         y += 22
-    for edge in (y1 - 70, y1 - 36):
-        d.line((x0 + 10, edge, x1 - 10, edge), fill=LINE)
-    write(d, x0 + 14, y1 - 63, "❯ " + prompt, WHITE)
-    d.rectangle((x0 + 14 + CHAR * (len(prompt) + 2), y1 - 61,
-                 x0 + 14 + CHAR * (len(prompt) + 3), y1 - 43), fill=DIM)
-    write(d, x0 + 14, y1 - 28, footer[0], footer[1], MONO)
+    for edge in (604, 640):
+        d.line((262, edge, W - 12, edge), fill=LINE)
+    write(d, 270, 612, "❯", WHITE)
+    d.rectangle((270 + CHAR * 2, 613, 270 + CHAR * 3, 632), fill=DIM)
+    write(d, 290, 652, "»", YELLOW)
+    write(d, 310, 652, "auto mode on", YELLOW)
+    write(d, 310 + CHAR * 13, 652, "(shift+tab to cycle)", DIM)
+    write(d, 290, 678, "✔", PURPLE)
+    state = "speaking" if s["caption"][0] == "COMMANDER" else "listening"
+    write(d, 310, 678, "Call", WHITE)
+    write(d, 310 + CHAR * 5, 678, f"· {state} · ctrl+x m to mute · ctrl+x h to hang up", DIM)
 
 
 def frame(s, tick):
     im = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(im)
-    d.rectangle((0, 0, W, 36), fill=BAR)
-    for i, color in enumerate((RED, YELLOW, GREEN)):
-        d.ellipse((16 + i * 20, 12, 28 + i * 20, 24), fill=color)
-    write(d, 90, 9, "herdr", WHITE)
-    write(d, W - 250, 10, "illustration, made-up data", DIM, SMALL)
+    sidebar(d, s, tick)
+    terminal(d, s)
 
-    # Sidebar: spaces on top, agents below.
-    d.rectangle((0, 36, 210, 600), fill=BAR)
-    marks = {"working": (SPIN[tick % 8], YELLOW), "done": ("●", TEAL), "idle": ("✓", GREEN)}
-    spaces = [("commander", "~/commander", "working"), ("paper", "main", s["paper_state"]),
-              ("website", "mobile-menu", "done"), ("game", "main", "idle")]
-    for i, (name, branch, state) in enumerate(spaces):
-        y = 50 + i * 52
-        if name in ("commander", s["shown"]):
-            d.rectangle((6, y - 6, 204, y + 40), fill="#2a2c34")
-        write(d, 14, y, str(i + 1), DIM)
-        write(d, 40, y, name, WHITE)
-        write(d, 182, y, *marks[state])
-        write(d, 40, y + 20, branch, PURPLE if name == s["shown"] else DIM, SMALL)
-    d.line((8, 300, 202, 300), fill=LINE)
-    write(d, 14, 312, "agents", DIM)
-    for i, (name, _, state) in enumerate(spaces):
-        y = 344 + i * 50
-        write(d, 14, y, *marks[state])
-        write(d, 40, y, name, TEXT)
-        write(d, 40, y + 20, state, marks[state][1], SMALL)
-
-    pane(d, 220, 745, s["left"], s["typing"],
-         ("✔ Call · listening · ctrl+x h to hang up", GREEN), True, tick)
-    pane(d, 755, 1270, s[s["shown"]], "", ("» " + s["shown"] + " · claude", DIM), False, tick)
-
-    # What is said on the call goes on top, where the eye starts.
-    screen = im.crop((0, 0, W, H - 120))
-    im.paste(screen, (0, 120))
     d.rectangle((0, 0, W, 119), fill="#0b0c0f")
     who, said = s["caption"]
     color = PURPLE if who == "COMMANDER" else GREEN
@@ -126,16 +148,7 @@ def frame(s, tick):
 
 
 frames, times = [], []
-s = {
-    "shown": "website", "paper_state": "idle", "typing": "", "left": [], "caption": ("YOU", ""),
-    "website": [("you", "The menu does not open on phones. Fix it."),
-                ("tool", "Update(src/menu.js)"), ("out", "Added 6 lines, removed 2"),
-                ("tool", "Bash(npm test)"), ("out", "18 passed"),
-                ("say", "Fixed. The menu button now responds to touch, and all 18 tests pass."),
-                ("done", "Worked for 2m 10s")],
-    "paper": [("you", "Check the references."), ("tool", "Read(paper.tex)"),
-              ("say", "All 31 references resolve."), ("done", "Worked for 48s")],
-}
+s = {"log": [], "paper_working": False, "caption": ("YOU", "")}
 
 
 def hold(ms):
@@ -144,51 +157,42 @@ def hold(ms):
         times.append(200)
 
 
-def speak(who, text, ms=1200):
+def speak(who, text, ms):
     words = text.split()
     for i in range(2, len(words) + 2, 2):
-        said = " ".join(words[:i])
-        s["caption"] = (who, said)
-        if who == "YOU":
-            s["typing"] = said[-44:]
+        s["caption"] = (who, " ".join(words[:i]))
         frames.append(frame(s, len(frames)))
         times.append(220)
     hold(ms)
-    if who == "YOU":
-        s["typing"] = ""
-        s["left"].append(("you", text))
 
 
-def log(kind, text, ms=600, where="left"):
-    s[where].append((kind, text))
-    hold(ms)
+def ask(text):
+    speak("YOU", text, 500)
+    s["log"].append(("you", text))
+    hold(400)
+
+
+def run():
+    s["log"].append(("tool", "Ran 1 shell command"))
+    hold(800)
 
 
 def answer(text, ms=1800):
-    s["left"].append(("voice", text))
+    s["log"].append(("voice", text))
     speak("COMMANDER", text, ms)
 
 
-speak("YOU", "What's open?", 400)
-log("tool", "Bash(hc ls --json)", 800)
-answer("Three sessions. The paper and the game are idle, and the website one is done.")
-speak("YOU", "What did the website one do?", 400)
-log("tool", "Bash(hc read t3)", 900)
+ask("What's open?")
+run()
+answer("The game one is working. The paper and website ones are idle.")
+ask("What did the website one do?")
+run()
 answer("It fixed the menu on phones, and all 18 tests pass.")
-speak("YOU", "Tell the paper one to shorten the abstract.", 400)
-s["shown"] = "paper"
-hold(800)
-log("tool", 'Bash(hc send t2 "Shorten the abstract.")', 700)
-s["paper_state"] = "working"
-log("you", '<hc from="t1">Shorten the abstract.', 700, "paper")
-log("tool", "Read(paper.tex)", 500, "paper")
-s["paper"].append(("work", "Tightening…"))
-answer("Sent. I'll tell you when it's done.", 1000)
-s["paper"].pop()
-log("tool", "Update(paper.tex)", 600, "paper")
-log("say", "The abstract is now 152 words, down from 248.", 500, "paper")
-log("done", "Worked for 41s", 200, "paper")
-s["paper_state"] = "done"
+ask("Tell the paper one to shorten the abstract.")
+run()
+s["paper_working"] = True
+answer("Sent. The paper one is working on it.", 2500)
+s["paper_working"] = False
 hold(800)
 answer("The paper one is done. The abstract went from 248 words to 152.", 3500)
 

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- New demo showing the commander next to other sessions in Herdr.
+- New demo showing the commander's terminal in Herdr, with the other sessions in the sidebar.
 
 ## 0.1.0 - 2026-12-24
 

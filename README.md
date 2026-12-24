@@ -4,7 +4,7 @@
 
 ![Illustration of a voice call in Herdr: asking what is open and what a session did, then giving another one work](assets/demo.gif)
 
-<sub>An illustration with made-up sessions, showing the setup with [Herdr](https://herdr.dev). This project is not affiliated with Herdr.</sub>
+<sub>An illustration with made-up sessions: you only see the commander, and the others are in the sidebar. It shows the setup with [Herdr](https://herdr.dev). This project is not affiliated with Herdr.</sub>
 
 ## Why this exists
 
