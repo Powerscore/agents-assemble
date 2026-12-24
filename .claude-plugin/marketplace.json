@@ -1,8 +1,8 @@
 {
-  "name": "claude-commander",
+  "name": "agent-commander",
   "owner": { "name": "Alaa" },
   "description": "A voice-driven dispatcher for your Claude Code sessions.",
   "plugins": [
-    { "name": "commander", "source": "./", "description": "A voice-driven dispatcher for your Claude Code sessions." }
+    { "name": "agent-commander", "source": "./", "description": "A voice-driven dispatcher for your Claude Code sessions." }
   ]
 }
