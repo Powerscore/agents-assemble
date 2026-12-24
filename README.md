@@ -1,8 +1,8 @@
 # Agents Assemble
 
-**Talk to all your coding agents at once.** One Claude Code session on a voice call that tells you what the others are doing and passes your instructions on.
+**Run all your coding agents by just talking.** One Claude Code session on a voice call that tells you what the others are doing and passes your instructions on.
 
-![Illustration of a voice call in Herdr: asking what is open and what a session did, then giving another one work](assets/demo.gif)
+![Illustration of a voice call in Herdr: asking what's cooking, passing work to two sessions and opening a new one](assets/demo.gif)
 
 <sub>An illustration with made-up sessions: you only see the commander, and the others are in the sidebar. It shows the setup with [Herdr](https://herdr.dev). This project is not affiliated with Herdr.</sub>
 

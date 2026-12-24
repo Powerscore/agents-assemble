@@ -57,9 +57,9 @@ def sidebar(d, s, tick):
     write(d, 20, 133, "Search or run", DIM, UI)
     write(d, 146, 135, "Ctrl+Shift+P", DIM, UI_SMALL)
     write(d, 16, 174, "Spaces", DIM, UI_SMALL)
-    spaces = [("commander", "#b39ddb"), ("paper", "#e5c07b"), ("website", "#8ab4f8"),
-              ("game", "#a5c98a")]
-    for i, (name, color) in enumerate(spaces):
+    colors = {"commander": "#b39ddb", "slides": "#e5c07b", "app": "#8ab4f8", "website": "#a5c98a"}
+    for i, name in enumerate(s["spaces"]):
+        color = colors[name]
         y = 200 + i * 36
         if name == "commander":
             d.rounded_rectangle((6, y - 4, 244, y + 28), radius=7, fill=SELECT)
@@ -67,19 +67,17 @@ def sidebar(d, s, tick):
         write(d, 44, y + 1, name, WHITE if name == "commander" else TEXT, UI)
 
     d.line((0, 420, 250, 420), fill="#26272d")
-    working = ["commander", "game"] + (["paper"] if s["paper_working"] else [])
-    write(d, 16, 434, "Agents  4", DIM, UI_SMALL)
+    working, count = s["working"], len(s["spaces"])
+    write(d, 16, 434, f"Agents  {count}", DIM, UI_SMALL)
     write(d, 16, 466, f"Working  {len(working)}", YELLOW, UI_SMALL)
     y = 494
     for name in working:
-        if name == "paper":
-            d.rounded_rectangle((6, y - 6, 244, y + 26), radius=7, fill="#2d2a22")
         claude_icon(d, 16, y + 4)
         write(d, 44, y - 1, name, WHITE, UI)
         start = tick * 60 % 360
         d.arc((220, y + 3, 234, y + 17), start, start + 270, fill=YELLOW, width=2)
         y += 36
-    write(d, 16, y + 4, f"Idle  {4 - len(working)}", DIM, UI_SMALL)
+    write(d, 16, y + 4, f"Idle  {count - len(working)}", DIM, UI_SMALL)
     write(d, 228, y + 2, "›", DIM, UI)
 
 
@@ -148,7 +146,7 @@ def frame(s, tick):
 
 
 frames, times = [], []
-s = {"log": [], "paper_working": False, "caption": ("YOU", "")}
+s = {"log": [], "spaces": ["commander", "slides", "app"], "working": ["commander", "app"], "caption": ("YOU", "")}
 
 
 def hold(ms):
@@ -182,19 +180,20 @@ def answer(text, ms=1800):
     speak("COMMANDER", text, ms)
 
 
-ask("What's open?")
+ask("What's cooking?")
 run()
-answer("The game one is working. The paper and website ones are idle.")
-ask("What did the website one do?")
+answer("Your slides need a yes or no. The app is still building.")
+ask("Yes, make all the changes.")
 run()
-answer("It fixed the menu on phones, and all 18 tests pass.")
-ask("Tell the paper one to shorten the abstract.")
+s["working"].append("slides")
+answer("Sent to the slides session.")
+ask("Ask the app one to test the citations.")
 run()
-s["paper_working"] = True
-answer("Sent. The paper one is working on it.", 2500)
-s["paper_working"] = False
-hold(800)
-answer("The paper one is done. The abstract went from 248 words to 152.", 3500)
+answer("On it. I'll tell you what it finds.")
+ask("Open a new session for the website.")
+run()
+s["spaces"].append("website")
+answer("Opened, and ready.", 3500)
 
 palette = frames[-1].quantize(colors=128, method=Image.Quantize.MEDIANCUT)
 frames = [f.quantize(palette=palette, dither=Image.Dither.NONE) for f in frames]
