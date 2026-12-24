@@ -18,7 +18,7 @@ import sys
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude")
 # Outside ROOT and the plugin folder, so it survives updates and reinstalls.
-NAMES = os.path.expanduser("~/.agent-commander/names.json")
+NAMES = os.path.expanduser("~/.agents-assemble/names.json")
 
 
 def records(path):

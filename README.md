@@ -1,4 +1,4 @@
-# Agent Commander
+# Agents Assemble
 
 **Talk to all your coding agents at once.** One Claude Code session on a voice call that tells you what the others are doing and passes your instructions on.
 
@@ -8,7 +8,7 @@
 
 Running several agents is easy. Keeping track of them is not: you switch between terminals, reread scrollback to remember who was doing what, and notice late that one finished ten minutes ago.
 
-Agent Commander makes that a conversation. Ask "what's open?", "what did the website one do?" or "tell the paper one to shorten the abstract", and hear a short answer.
+Agents Assemble makes that a conversation. Ask "what's open?", "what did the website one do?" or "tell the paper one to shorten the abstract", and hear a short answer.
 
 - **Voice first.** Built around Claude Code's voice calls, with answers short enough to listen to.
 - **Your names for things.** Say "call this one the side quest" and it remembers, including words the transcript mishears.
@@ -17,12 +17,12 @@ Agent Commander makes that a conversation. Ask "what's open?", "what did the web
 
 ## Install
 
-    claude plugin marketplace add Powerscore/agent-commander
-    claude plugin install agent-commander@agent-commander
+    claude plugin marketplace add Powerscore/agents-assemble
+    claude plugin install agents-assemble@agents-assemble
 
 Then open a session in an empty folder and run:
 
-    /agent-commander:commander
+    /agents-assemble:commander
     /voice call
 
 Claude Code asks for permission the first time the commander runs a command.
@@ -41,7 +41,7 @@ Claude Code asks for permission the first time the commander runs a command.
 | "What's open?" | Lists your sessions and whether each is busy |
 | "What did the website one do?" | Reads that session and sums it up |
 | "Tell the paper one to shorten the abstract" | Passes your words on and waits for it to finish |
-| "Call the game one the side quest" | Saves the nickname in `~/.agent-commander/names.json` |
+| "Call the game one the side quest" | Saves the nickname in `~/.agents-assemble/names.json` |
 | "Forget that name" | Removes it |
 
 ## With and without Herdr
@@ -57,7 +57,7 @@ Herdr is optional. If `hc` is installed, the commander uses it and can do more.
 
 ## Privacy
 
-The commander reads your local Claude Code session files, and what it reads becomes part of its own conversation with Claude. Your nicknames stay in `~/.agent-commander/`.
+The commander reads your local Claude Code session files, and what it reads becomes part of its own conversation with Claude. Your nicknames stay in `~/.agents-assemble/`.
 
 ## Status
 
