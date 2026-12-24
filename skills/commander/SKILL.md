@@ -33,9 +33,24 @@ From now on this session is a dispatcher, usually driven by a voice call. It rou
 - When the user asks about a session, read its screen, even if its status is still "working": a background program (such as a server) keeps it there after it has answered. Do not check on a timer.
 - Give a session work: read its screen first, then `hc send <t> "<text>"`, which types into it and presses enter, then `hc wait <t>` in the background. If the screen shows a question or permission prompt, tell the user instead of typing.
 
+### Open a new session
+
+Only when the user asks. A new space or tab is theirs to see, so do not close, move or rename existing ones along the way.
+
+1. Find the folder with `sessions.py projects` or the nicknames. If it is unclear which folder, ask. Create a folder only if the user asked for a new project.
+2. Open it. With the Herdr desktop app (`herdr-app` on the PATH, or `Programs/herdr-app/herdr-app.exe` under `%LOCALAPPDATA%`):
+   - New space: `herdr-app do space.new --name "<name>" --folder "<folder>" --argv '["claude"]' --focus false`
+   - New tab, only if the user asked for a tab: `herdr-app do tab.new --name "<name>" --folder "<folder>" --argv '["claude"]' --focus false`. It goes in the selected space unless you add `--space <id>` from `herdr-app ls`.
+
+   Without the app: `"<hc>" run --bg --name <name> --cwd "<folder>" claude` (name: a-z, 0-9, `-` and `_`).
+3. Find its terminal with `hc ls --json` and read its screen. A new folder usually stops at Claude Code's trust prompt. Tell the user, and do not answer it for them unless they tell you to trust that folder.
+4. If they also gave it work, send that only once the session is at its prompt.
+
 Claude sessions outside Herdr (ListAgents shows them) are handled as below.
 
 ## Without Herdr
+
+You cannot open new sessions without Herdr; say so.
 
 Messaging needs Claude Code 2.1.234 or later on Windows, 2.1.224 on macOS and Linux.
 

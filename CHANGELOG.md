@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The commander can open a new session, in a new Herdr space or tab.
 - New demo showing the commander's terminal in Herdr, with the other sessions in the sidebar.
 
 ## 0.1.0 - 2026-12-24

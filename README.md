@@ -43,6 +43,7 @@ Claude Code asks for permission the first time the commander runs a command.
 | "What's open?" | Lists your sessions and whether each is busy |
 | "What did the website one do?" | Reads that session and sums it up |
 | "Tell the paper one to shorten the abstract" | Passes your words on and waits for it to finish |
+| "Open a new session for the website" | Opens it in a new Herdr space (needs Herdr) |
 | "Call the game one the side quest" | Saves the nickname in `~/.agents-assemble/names.json` |
 | "Forget that name" | Removes it |
 
@@ -56,6 +57,7 @@ Herdr is optional. If `hc` is installed, the commander uses it and can do more.
 | Read recent activity | screen and history | last messages |
 | Send work | typed into its prompt, tagged with the commander's terminal | arrives as a message from another session, may need approval |
 | See a waiting permission prompt | yes | no |
+| Open a new session or space | yes | no |
 
 ## Privacy
 
